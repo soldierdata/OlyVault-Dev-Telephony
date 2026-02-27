@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Log — Dental AI Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Dental AI Agent</div>
+        <div class="nav-links">
+            <a href="/">Overview</a>
+            <a href="/calls" class="active">Call Log</a>
+            <a href="/settings">Settings</a>
+            <a href="/logout" class="nav-logout">Logout ({{ user.username }})</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Call Log</h1>
+
+        <!-- Search -->
+        <form class="search-form" method="GET" action="/calls">
+            <input type="text" name="search" placeholder="Search by number, reason, or summary..."
+                   value="{{ search }}" class="search-input">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search %}
+            <a href="/calls" class="btn btn-secondary">Clear</a>
+            {% endif %}
+        </form>
+
+        <!-- Call Table -->
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date/Time</th>
+                        <th>Caller</th>
+                        <th>Duration</th>
+                        <th>Reason</th>
+                        <th>Outcome</th>
+                        <th>SMS</th>
+                        <th>Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for call in calls %}
+                    <tr>
+                        <td>{{ call.call_start.strftime('%m/%d %I:%M %p') if call.call_start else '' }}</td>
+                        <td>{{ call.caller_number }}</td>
+                        <td>{{ call.duration_seconds or 0 }}s</td>
+                        <td>{{ call.call_reason or '-' }}</td>
+                        <td><span class="badge badge-{{ call.outcome }}">{{ call.outcome }}</span></td>
+                        <td>{{ 'Yes' if call.sms_sent else 'No' }}</td>
+                        <td class="summary-cell">{{ call.summary or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not calls %}
+                    <tr>
+                        <td colspan="7" class="empty-state">No calls found.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <div class="pagination">
+            {% if page > 1 %}
+            <a href="/calls?page={{ page - 1 }}&search={{ search }}" class="btn btn-sm">&laquo; Previous</a>
+            {% endif %}
+            <span class="page-info">Page {{ page }} of {{ total_pages }}</span>
+            {% if page < total_pages %}
+            <a href="/calls?page={{ page + 1 }}&search={{ search }}" class="btn btn-sm">Next &raquo;</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

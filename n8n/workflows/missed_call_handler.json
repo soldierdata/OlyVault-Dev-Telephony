@@ -1,0 +1,53 @@
+{
+  "name": "Missed Call Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "missed-call",
+        "responseMode": "onReceived"
+      },
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "const callerNumber = $input.first().json.body.from;\nconst callTime = new Date().toISOString();\n\nreturn [{\n  json: {\n    caller_number: callerNumber,\n    call_time: callTime,\n    status: 'missed'\n  }\n}];"
+      },
+      "name": "Parse Call Data",
+      "type": "n8n-nodes-base.function",
+      "position": [450, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "http://agent:8000/api/handle-call",
+        "method": "POST",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "caller_number", "value": "={{ $json.caller_number }}" },
+            { "name": "call_time", "value": "={{ $json.call_time }}" }
+          ]
+        }
+      },
+      "name": "Trigger AI Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [650, 300],
+      "typeVersion": 3
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [{ "node": "Parse Call Data", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parse Call Data": {
+      "main": [
+        [{ "node": "Trigger AI Agent", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}

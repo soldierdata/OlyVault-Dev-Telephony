@@ -1,0 +1,13 @@
+pipecat-ai[silero,daily]==0.0.55
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+asyncpg==0.30.0
+aiosqlite==0.21.0
+httpx==0.28.1
+websockets==14.1
+numpy==2.2.1
+soundfile==0.13.1
+bcrypt==4.2.1
+aiohttp==3.11.11
+loguru==0.7.3

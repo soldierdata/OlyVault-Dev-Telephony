@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — Dental AI Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Dental AI Agent</div>
+        <div class="nav-links">
+            <a href="/">Overview</a>
+            <a href="/calls">Call Log</a>
+            <a href="/settings" class="active">Settings</a>
+            <a href="/logout" class="nav-logout">Logout ({{ user.username }})</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Settings</h1>
+        <p class="subtitle">Configuration is managed via environment variables. Current values are shown below.</p>
+
+        <section class="section">
+            <h2 class="section-title">Practice Information</h2>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label>Practice Name</label>
+                    <div class="setting-value">{{ practice_name }}</div>
+                </div>
+                <div class="setting-item">
+                    <label>Address</label>
+                    <div class="setting-value">{{ practice_address }}</div>
+                </div>
+                <div class="setting-item">
+                    <label>Phone</label>
+                    <div class="setting-value">{{ practice_phone }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Office Hours</h2>
+            <div class="settings-grid">
+                <div class="setting-item full-width">
+                    <pre class="code-block">{{ office_hours }}</pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Providers</h2>
+            <div class="settings-grid">
+                <div class="setting-item full-width">
+                    <pre class="code-block">{{ providers }}</pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">System Configuration</h2>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label>Scheduling Backend</label>
+                    <div class="setting-value">{{ scheduling_backend }}</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Configuration Guide</h2>
+            <p>To modify settings, edit the <code>.env</code> file and restart the services:</p>
+            <pre class="code-block">
+# Edit configuration
+nano .env
+
+# Restart services
+docker compose down
+docker compose up -d
+            </pre>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

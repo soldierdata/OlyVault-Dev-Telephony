@@ -1,0 +1,61 @@
+{
+  "name": "Appointment Booking Sub-flow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "book-appointment",
+        "responseMode": "lastNode"
+      },
+      "name": "Booking Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "http://agent:8000/api/check-availability",
+        "method": "POST",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "start_date", "value": "={{ $json.body.start_date }}" },
+            { "name": "procedure_type", "value": "={{ $json.body.procedure_type }}" }
+          ]
+        }
+      },
+      "name": "Check Availability",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [450, 300],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "url": "http://agent:8000/api/book",
+        "method": "POST",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "slot_id", "value": "={{ $json.slots[0].slot_id }}" },
+            { "name": "patient_name", "value": "={{ $json.body.patient_name }}" },
+            { "name": "patient_phone", "value": "={{ $json.body.patient_phone }}" }
+          ]
+        }
+      },
+      "name": "Book Slot",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [650, 300],
+      "typeVersion": 3
+    }
+  ],
+  "connections": {
+    "Booking Webhook": {
+      "main": [
+        [{ "node": "Check Availability", "type": "main", "index": 0 }]
+      ]
+    },
+    "Check Availability": {
+      "main": [
+        [{ "node": "Book Slot", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}

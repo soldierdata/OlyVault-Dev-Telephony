@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Dental AI Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Dental AI Agent</div>
+        <div class="nav-links">
+            <a href="/" class="active">Overview</a>
+            <a href="/calls">Call Log</a>
+            <a href="/settings">Settings</a>
+            <a href="/logout" class="nav-logout">Logout ({{ user.username }})</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Dashboard Overview</h1>
+        <p class="date-label">{{ today }}</p>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.get('total_calls', 0) }}</div>
+                <div class="stat-label">Calls Today</div>
+            </div>
+            <div class="stat-card stat-success">
+                <div class="stat-number">{{ stats.get('booked', 0) }}</div>
+                <div class="stat-label">Appointments Booked</div>
+            </div>
+            <div class="stat-card stat-warning">
+                <div class="stat-number">{{ stats.get('callbacks', 0) }}</div>
+                <div class="stat-label">Callbacks Pending</div>
+            </div>
+            <div class="stat-card stat-danger">
+                <div class="stat-number">{{ stats.get('escalated', 0) }}</div>
+                <div class="stat-label">Emergencies</div>
+            </div>
+        </div>
+
+        <!-- Emergency Escalations -->
+        {% if emergencies %}
+        <section class="section">
+            <h2 class="section-title danger">Pending Emergencies</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Patient</th>
+                            <th>Phone</th>
+                            <th>Severity</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in emergencies %}
+                        <tr class="severity-{{ e.severity }}">
+                            <td>{{ e.created_at.strftime('%I:%M %p') if e.created_at else '' }}</td>
+                            <td>{{ e.patient_name }}</td>
+                            <td><a href="tel:{{ e.patient_phone }}">{{ e.patient_phone }}</a></td>
+                            <td><span class="badge badge-{{ e.severity }}">{{ e.severity }}</span></td>
+                            <td>{{ e.description }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary"
+                                        onclick="acknowledgeEmergency('{{ e.id }}')">
+                                    Acknowledge
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Pending Callbacks -->
+        {% if callbacks %}
+        <section class="section">
+            <h2 class="section-title">Pending Callbacks</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Reason</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cb in callbacks %}
+                        <tr>
+                            <td>{{ cb.created_at.strftime('%I:%M %p') if cb.created_at else '' }}</td>
+                            <td>{{ cb.patient_name }}</td>
+                            <td><a href="tel:{{ cb.patient_phone }}">{{ cb.patient_phone }}</a></td>
+                            <td>{{ cb.reason }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-success"
+                                        onclick="completeCallback('{{ cb.id }}')">
+                                    Mark Done
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Recent Bookings -->
+        <section class="section">
+            <h2 class="section-title">Today's AI-Booked Appointments</h2>
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Caller</th>
+                            <th>Reason</th>
+                            <th>Duration</th>
+                            <th>Summary</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td>{{ b.call_start.strftime('%I:%M %p') if b.call_start else '' }}</td>
+                            <td>{{ b.caller_number }}</td>
+                            <td>{{ b.call_reason or '-' }}</td>
+                            <td>{{ b.duration_seconds or 0 }}s</td>
+                            <td>{{ b.summary or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No AI-booked appointments today yet.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

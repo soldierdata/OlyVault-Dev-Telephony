@@ -1,0 +1,53 @@
+{
+  "name": "SMS Confirmation Sub-flow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "send-sms",
+        "responseMode": "lastNode"
+      },
+      "name": "SMS Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "const phone = $input.first().json.body.phone_number;\nconst date = $input.first().json.body.appointment_date;\nconst time = $input.first().json.body.appointment_time;\nconst practice = $input.first().json.body.practice_name || 'Smile Dental';\n\nconst message = `Your appointment at ${practice} is confirmed for ${date} at ${time}. Reply STOP to unsubscribe.`;\n\nreturn [{\n  json: {\n    to: phone,\n    message: message,\n    practice_name: practice\n  }\n}];"
+      },
+      "name": "Build HIPAA-Safe Message",
+      "type": "n8n-nodes-base.function",
+      "position": [450, 300],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "http://agent:8000/api/send-sms",
+        "method": "POST",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "to", "value": "={{ $json.to }}" },
+            { "name": "message", "value": "={{ $json.message }}" }
+          ]
+        }
+      },
+      "name": "Send SMS",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [650, 300],
+      "typeVersion": 3
+    }
+  ],
+  "connections": {
+    "SMS Webhook": {
+      "main": [
+        [{ "node": "Build HIPAA-Safe Message", "type": "main", "index": 0 }]
+      ]
+    },
+    "Build HIPAA-Safe Message": {
+      "main": [
+        [{ "node": "Send SMS", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
